@@ -2229,4 +2229,6 @@ const sel=(k,o)=>`<select onchange="S.cfg.${k}=this.value;setSave()">${o.map(a=>
 h.insertAdjacentHTML("beforebegin","<h3>Шрифт</h3>"+sel("font",[["marck","Marck Script"],["bad","Bad Script"],["caveat","Caveat"],["normal","Обычный"]])+"<h3>Переход между разделами</h3>"+sel("nav",[["swipe","Свайп"],["panel","Боковая панель"]]))};
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>draw());
 if(!location.hash||location.hash=="#gost")history.replaceState(null,"","#home");draw();
-</script></body></html>
+</script><style id="ui3">header .gearh{cursor:pointer;width:44px!important;height:44px!important;border-radius:10px;flex:none}
+@media (min-width:700px){#home{max-width:560px;gap:16px;padding:8px 0}#home .row2.big{gap:36px;padding:8px}#home #hq{margin-top:12px}#home .gear{margin-bottom:0}#m .row2{margin-bottom:18px;padding:18px}#drw .row2{margin-bottom:18px}}</style>
+<script>(()=>{const l=document.querySelector("header img");if(!l)return;const d=draw;const set=()=>{l.src=IC.set[isDark()?1:0];l.className="gearh";l.alt="Настройки";l.title="Настройки";l.onclick=openSet};draw=function(){d();set()};set()})();</script></body></html>
