@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>МашПомощник</title>
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src 'self' data: blob:;font-src data:;connect-src 'self' https://api.github.com;worker-src 'self';manifest-src 'self';base-uri 'none';form-action 'none';object-src 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>МашПомощник</title>
 <style>
 :root{--bg:#fff;--fg:#1b1f24;--mu:#5b6573;--bd:#d8dde4;--ac:#0a5bb5;--cd:#f4f6f9}
 @media(prefers-color-scheme:dark){:root{--bg:#14171b;--fg:#e6e9ed;--mu:#9aa5b1;--bd:#2c333b;--ac:#5aa2ee;--cd:#1d2228}}
@@ -81,7 +81,7 @@ const L=[["Структура программы","Кадр = слова «бу�
 const MAN={pages:[],al:{},m:[],sec:[],sel:null};
 let S={fav:{},note:{},ex:{}};try{S=Object.assign(S,JSON.parse(localStorage.getItem("mp")||"{}"))}catch(e){}
 const sv=()=>{try{localStorage.setItem("mp",JSON.stringify(S))}catch(e){}};
-const $=i=>document.getElementById(i),M=$("m"),Q=$("q"),esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const $=i=>document.getElementById(i),M=$("m"),Q=$("q"),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const map={};G.forEach(e=>e.codes.split(" ").forEach(c=>map[c]=e));
 const tabs=[["codes","Коды"],["cyc","Циклы"],["addr","Адреса"],["les","Уроки"],["trn","Тренажёр"],["man","Руководство станка"],["my","Моё"]];
 const mk=e=>e.m=="TF"?"Токарный · Фрезерный":e.m=="T"?"Токарный":"Фрезерный";
@@ -487,20 +487,7 @@ if(g.includes(80))return"MCALL";if(g.includes(81))return`MCALL CYCLE81(100,0,${f
 if(g.includes(83)||g.includes(73))return`; G83: переведите в CYCLE83 вручную (R${w.R} Z${w.Z} Q${w.Q})`;if(g.includes(84))return`; G84: используйте CYCLE84 (Z${w.Z}, шаг ${w.F})`;if(g.includes(28))return"; G28: SUPA G0 X0 Z0 или G74";
 if(g.includes(4))return`G4 F${w.X??(w.P!=null?w.P/1000:w.U)}`;const arc=g.includes(2)||g.includes(3);
 let t=U.replace(/G0*(\d+)/g,(m,a)=>{a=+a;return a==43||a==49?"":SIEm[a]||"G"+a}).replace(/\bH\d+/g,"").replace(/M0*(\d+)/g,"M$1").replace(/T(\d\d)(\d\d)\b/,(m,a,b)=>`T${+a} D${+b}`);if(arc)t=t.replace(/R(-?[\d.]+)/,"CR=$1");return t.replace(/\s+/g," ").trim()}
-function convH(l,st){const U=l.toUpperCase().replace(/\(.*?\)/g,"").trim();if(!U||U=="%")return[];const{w,g}=PW(U),o=[],N=(a,v)=>`${a}${v>=0?"+":""}${fm(v,3)}`;
-if(g.includes(90))st.ab=1;if(g.includes(91))st.ab=0;if(g.includes(40))st.rc="R0";if(g.includes(41))st.rc="RL";if(g.includes(42))st.rc="RR";if(w.F!=null)st.f=w.F;if(w.S!=null)st.s=w.S;if(w.T!=null)st.t=w.T;
-for(const c of g)if([0,1,2,3].includes(c))st.m=c;
-if(g.includes(80)){return[";Цикл отменён: в Heidenhain отмена не нужна"]}
-if(g.some(c=>[81,82,83,73].includes(c))){st.cyc=1;st.cz=w.Z;st.cr=w.R??2;o.push("CYCL DEF 200 СВЕРЛЕНИЕ",`Q200=${fm(st.cr)} ;БЕЗОПАС.РАССТОЯНИЕ`,`Q201=${fm(w.Z)} ;ГЛУБИНА`,`Q206=${st.f||150} ;ПОДАЧА ВРЕЗАНИЯ`,`Q202=${fm(w.Q||5)} ;ГЛУБИНА ВРЕЗАНИЯ`,"Q210=0 ;ВЫДЕРЖКА СВЕРХУ","Q203=+0 ;КООРДИНАТА ПОВЕРХНОСТИ","Q204=50 ;2-Е БЕЗОПАС.РАССТОЯНИЕ",`Q211=${fm((w.P||0)/1000)} ;ВЫДЕРЖКА ВНИЗУ`,";проверьте параметры цикла")}
-if(g.includes(4)){o.push("CYCL DEF 9.0 ВЫДЕРЖКА",`CYCL DEF 9.1 V.DWELL ${fm(w.X??(w.P!=null?w.P/1000:1))}`);return o}
-const nx=w.X!=null||w.Y!=null||w.Z!=null;
-if(w.T!=null&&/M0*6/.test(U))o.push(`TOOL CALL ${Math.floor(w.T/100)||w.T} Z S${st.s||0}`);
-if(nx){const X=w.X!=null?(st.ab?w.X:st.x+w.X):st.x,Y=w.Y!=null?(st.ab?w.Y:st.y+w.Y):st.y,Z=w.Z!=null?(st.ab?w.Z:st.z+w.Z):st.z;
-if(st.cyc&&!g.some(c=>[0,1,2,3].includes(c))){o.push(`L ${N("X",X)} ${N("Y",Y)} R0 FMAX M99`)}
-else if(st.m>=2){const sx=st.x,sy=st.y;if(w.R!=null)o.push(`CR ${N("X",X)} ${N("Y",Y)} ${N("R",w.R)} DR${st.m==2?"-":"+"} ${st.rc} F${st.f||100}`);else{o.push(`CC ${N("X",sx+(w.I||0))} ${N("Y",sy+(w.J||0))}`,`C ${N("X",X)} ${N("Y",Y)} DR${st.m==2?"-":"+"} ${st.rc} F${st.f||100}`)}}
-else o.push(`L ${w.X!=null?N("X",X)+" ":""}${w.Y!=null?N("Y",Y)+" ":""}${w.Z!=null?N("Z",Z)+" ":""}${st.rc} ${st.m==0?"FMAX":"F"+(st.f||100)}`);
-st.x=X;st.y=Y;st.z=Z}
-const mm=[...U.matchAll(/M0*(\d+)/g)].map(m=>+m[1]).filter(m=>m!=6);mm.forEach(m=>o.push(m==30||m==2?"M30":"M"+m));return o}
+
 function conv(){const t=document.getElementById("cin").value,sys=document.getElementById("cto").value,L=t.split("\n");let out=[];if(sys=="s")out=L.map(convS).filter(x=>x);else{const st={x:0,y:0,z:0,ab:1,rc:"R0",m:0,f:0};out=["BEGIN PGM CONV MM","BLK FORM 0.1 Z X+0 Y+0 Z-20","BLK FORM 0.2 X+100 Y+100 Z+0"];L.forEach(l=>out.push(...convH(l,st)));out.push("END PGM CONV MM");out=out.map((x,i)=>x.startsWith(";")?x:i+" "+x)}document.getElementById("cout").value=out.join("\n")}
 function gen(){return `<p class="mu">Генераторы дают рабочую заготовку программы для Fanuc. Проверяйте результат в тренажёре.</p>
 <div class="c" style="cursor:auto"><b>Вал со ступенями (токарный)</b><p>${gi_("g_d0","Ø заготовки",42)}${gi_("g_ch","фаска, мм",1)}</p><p><label>Ступени «Ø:длина», через запятую <input id="g_st" value="20:20, 30:25, 40:15" style="width:100%"></label></p><div class="row"><button class="b" onclick="gShaft()">Создать</button></div></div>
@@ -664,7 +651,7 @@ function dbDel(c,k){DBU[c]=(DBU[c]||[]).filter(y=>String(y[KEYS[c]])!=String(k))
 function dbReset(){DBU={materials:[],inserts:[],drills:[],tools:[]};dbSave();DBM="Подключённые записи удалены";draw()}
 function tlDb(id){const t=dbTools().find(x=>x.id==id);if(!t)return;const n=Math.max(0,...S.cfg.tl.map(x=>x.n))+1;S.cfg.tl.push({n,t:t.kind,w:t.d||1.2});sv();simInit()}
 const insDec0=insDec;insDec=function(){insDec0();const c=(document.getElementById("ic").value||"").toUpperCase().replace(/\s/g,""),e=dbIns().find(x=>String(x.code).toUpperCase()==c),el=document.getElementById("io");if(e&&el)el.innerHTML+=`<br><br><b>Из базы:</b> ${esc(e.use||"")}${e.ap?`<br>Глубина резания ap: ${e.ap[0]}–${e.ap[1]} мм`:""}${e.f?`<br>Подача: ${e.f[0]}–${e.f[1]} мм/об`:""}${e.grp?`<br>Группы материалов: ${esc(e.grp)}`:""}`};
-function dbView(){const q=Q.value.trim().toLowerCase(),f=a=>!q||a.join(" ").toLowerCase().includes(q),del=(c,k,u)=>u?`<button class="b" onclick="dbDel('${c}','${esc(String(k)).replace(/'/g,"")}')">×</button>`:"",
+function dbView(){const q=Q.value.trim().toLowerCase(),f=a=>!q||a.join(" ").toLowerCase().includes(q),del=(c,k,u)=>u?`<button class="b" onclick="dbDel('${c}','${esc(String(k).replace(/['\\]/g,""))}')">×</button>`:"",
 sub=[["mat","Материалы"],["ins","Пластины"],["drl","Свёрла"],["tool","Инструмент"]];let h=`<div class="c" style="cursor:auto"><b>Базы данных</b><p class="mu">Стартовый набор справочный: сверяйте режимы с каталогом инструмента. Свои данные подключаются файлом JSON и объединяются с базой по коду или id.</p><div class="row"><label class="b">Подключить базу (JSON)<input type="file" accept=".json,application/json" style="display:none" onchange="dbImp(this)"></label><button class="b" onclick="dbTpl()">Скачать шаблон</button><button class="b" onclick="dbExp()">Экспорт моих записей</button><button class="b" onclick="dbReset()">Удалить подключённые</button></div><div class="mu">${esc(DBM)}</div></div><div class="row">${sub.map(s=>`<button class="b ${s[0]==DBK?"on":""}" onclick="DBK='${s[0]}';draw()">${s[1]}</button>`).join("")}</div>`;
 if(DBK=="mat"){h+=`<table><tr><th>Марка</th><th>Стандарт</th><th>Гр.</th><th>HB</th><th>kc</th><th>v ТС, м/мин</th><th>v HSS</th><th></th></tr>${dbMats().filter(m=>f([m.id,m.name,m.std,m.grp])).map(m=>{const i=matInfo(m.id);return`<tr><td><b>${esc(m.name)}</b></td><td>${esc(m.std||"")}</td><td>${esc(m.grp||"")}</td><td>${esc(m.hb||"")}</td><td>${i[1]}</td><td>${i[2].tT[0]}–${i[2].tT[1]}</td><td>${i[2].tH[0]}–${i[2].tH[1]}</td><td>${del("materials",m.id,m.u)}</td></tr>`}).join("")}</table>`}
 else if(DBK=="ins"){h+=`<table><tr><th>Код</th><th>Назначение</th><th>ap, мм</th><th>f, мм/об</th><th>Гр.</th><th></th></tr>${dbIns().filter(m=>f([m.code,m.use,m.grp])).map(m=>`<tr><td><b>${esc(m.code)}</b></td><td>${esc(m.use||"")}</td><td>${m.ap?m.ap[0]+"–"+m.ap[1]:"–"}</td><td>${m.f?m.f[0]+"–"+m.f[1]:"–"}</td><td>${esc(m.grp||"")}</td><td>${del("inserts",m.code,m.u)}</td></tr>`).join("")}</table>`}
@@ -677,7 +664,7 @@ const dr8=draw;draw=function(){dr8();const k=(location.hash.slice(1)||"codes").s
 let SH="";const HI0=()=>(+SH||0)/2;
 S.notes=S.notes||[];S.tms=S.tms||[];
 /* ---------- быстрый ввод ---------- */
-const QPL=["G","M","X","Y","Z","F","S","T","N","R","I","J","K","U","W","P","Q","D","H"],QPC=["G00","G01","G02","G03","G40","G41","G42","M03","M05","M08","M09","M30"];
+const QPC=["G00","G01","G02","G03","G40","G41","G42","M03","M05","M08","M09","M30"];
 function qpSel(){const tb=document.getElementById("tb"),v=tb.value||"",s=typeof tb.selectionStart=="number"?tb.selectionStart:v.length,e=typeof tb.selectionEnd=="number"?tb.selectionEnd:s;return[tb,v,s,e]}
 function qpPut(tb,v,p){tb.value=v;try{tb.selectionStart=tb.selectionEnd=p}catch(x){}TTXT=v;expl()}
 function qpIns(t){if(!document.getElementById("tb"))return;const[tb,v,s,e]=qpSel();qpPut(tb,v.slice(0,s)+t+v.slice(e),s+t.length)}
@@ -759,7 +746,7 @@ function ntAdd(){const t=document.getElementById("nt_t").value.trim(),x=document
 function ntDel(id){S.notes=S.notes.filter(n=>n.id!=id);sv();draw()}
 function notesView(){const q=Q.value.trim().toLowerCase(),tags=[...new Set(S.notes.flatMap(n=>n.g))].sort(),list=S.notes.filter(n=>(!NTF||n.g.includes(NTF))&&(!q||(n.t+" "+n.x+" "+n.g.join(" ")).toLowerCase().includes(q))),
 cn=Object.keys(S.note).filter(k=>S.note[k]&&(!q||(k+S.note[k]).toLowerCase().includes(q))),ce=Object.keys(S.ex).filter(k=>(S.ex[k]||[]).length&&(!q||(k+S.ex[k].join(" ")).toLowerCase().includes(q)));
-return`<div class="c" style="cursor:auto"><b>Новая заметка</b><p><input id="nt_t" placeholder="Заголовок"></p><p><textarea id="nt_x" rows="4" placeholder="Текст. Коды вроде G71 и M03 станут ссылками"></textarea></p><p><input id="nt_g" placeholder="Теги через запятую: токарная, циклы"></p><div class="row"><button class="b on" onclick="ntAdd()">Сохранить</button></div></div>${tags.length?`<div class="row"><button class="b ${NTF?"":"on"}" onclick="NTF='';draw()">Все</button>${tags.map(t=>`<button class="b ${NTF==t?"on":""}" onclick="NTF='${t.replace(/'/g,"")}';draw()">${esc(t)}</button>`).join("")}</div>`:""}${list.map(n=>`<div class="c" style="cursor:auto"><b>${esc(n.t||"Без названия")}</b> <span class="mu">${n.d}</span> <button class="b" onclick="ntDel(${n.id})">×</button><p style="white-space:pre-wrap">${ntLink(n.x)}</p><div class="mu">${n.g.map(t=>"#"+esc(t)).join(" ")}</div></div>`).join("")||"<p class=mu>Заметок пока нет.</p>"}${cn.length||ce.length?`<h3>Из карточек кодов</h3>${cn.map(k=>{const e=G.find(x=>x.id==k);return`<div class="c" style="cursor:auto"><a onclick="go('g/${k}')"><b>${e?esc(e.codes.split(" ").join(" / ")):k}</b></a><p style="white-space:pre-wrap">${ntLink(S.note[k])}</p></div>`}).join("")}${ce.map(k=>{const e=G.find(x=>x.id==k);return`<div class="c" style="cursor:auto"><a onclick="go('g/${k}')"><b>Примеры: ${e?esc(e.codes.split(" ").join(" / ")):k}</b></a>${S.ex[k].map(x=>`<pre>${esc(x)}</pre>`).join("")}</div>`}).join("")}`:""}`}
+return`<div class="c" style="cursor:auto"><b>Новая заметка</b><p><input id="nt_t" placeholder="Заголовок"></p><p><textarea id="nt_x" rows="4" placeholder="Текст. Коды вроде G71 и M03 станут ссылками"></textarea></p><p><input id="nt_g" placeholder="Теги через запятую: токарная, циклы"></p><div class="row"><button class="b on" onclick="ntAdd()">Сохранить</button></div></div>${tags.length?`<div class="row"><button class="b ${NTF?"":"on"}" onclick="NTF='';draw()">Все</button>${tags.map(t=>`<button class="b ${NTF==t?"on":""}" onclick="NTF='${jsq(t)}';draw()">${esc(t)}</button>`).join("")}</div>`:""}${list.map(n=>`<div class="c" style="cursor:auto"><b>${esc(n.t||"Без названия")}</b> <span class="mu">${n.d}</span> <button class="b" onclick="ntDel(${n.id})">×</button><p style="white-space:pre-wrap">${ntLink(n.x)}</p><div class="mu">${n.g.map(t=>"#"+esc(t)).join(" ")}</div></div>`).join("")||"<p class=mu>Заметок пока нет.</p>"}${cn.length||ce.length?`<h3>Из карточек кодов</h3>${cn.map(k=>{const e=G.find(x=>x.id==k);return`<div class="c" style="cursor:auto"><a onclick="go('g/${k}')"><b>${e?esc(e.codes.split(" ").join(" / ")):k}</b></a><p style="white-space:pre-wrap">${ntLink(S.note[k])}</p></div>`}).join("")}${ce.map(k=>{const e=G.find(x=>x.id==k);return`<div class="c" style="cursor:auto"><a onclick="go('g/${k}')"><b>Примеры: ${e?esc(e.codes.split(" ").join(" / ")):k}</b></a>${S.ex[k].map(x=>`<pre>${esc(x)}</pre>`).join("")}</div>`}).join("")}`:""}`}
 /* ---------- копия и GitHub ---------- */
 function bkAll(){const c=JSON.parse(JSON.stringify(S));if(c.gh)delete c.gh.t;return{v:2,app:APP_VER,date:new Date().toISOString(),S:c,db:DBU}}
 function bkLast(){return S.lastBk?new Date(S.lastBk).toLocaleString("ru-RU")+(Date.now()-S.lastBk>14*864e5?" (давно, сделайте новую)":""):"ещё не делалась"}
@@ -1075,7 +1062,7 @@ function tlDel(i){S.cfg.tl.splice(i,1);sv();simInit()}
 function tlAdd(){const n=Math.max(0,...S.cfg.tl.map(x=>x.n))+1;S.cfg.tl.push({n,t:"проходной",w:1.2});sv();simInit()}
 const si6=simInit;simInit=function(){si6();const l=document.getElementById("sl"),tt=document.getElementById("tt");if(l){const o=TM=="T"?[["R","Правый торец"],["L","Левый торец"],["C","Центр заготовки"]]:[["LN","Левый ближний"],["LF","Левый дальний"],["RN","Правый ближний"],["RF","Правый дальний"],["C","Центр"]],cur=TM=="T"?ZT:ZF;l.innerHTML+=` <label>Ноль G54 <select onchange="${TM=="T"?"ZT":"ZF"}=this.value;S.cfg.${TM=="T"?"zt":"zf"}=this.value;sv();simInit()" style="width:auto">${o.map(a=>`<option value="${a[0]}" ${cur==a[0]?"selected":""}>${a[1]}</option>`).join("")}</select></label>`}if(tt)tt.innerHTML=tlUI()};
 const tr6=trn;trn=function(){return tr6().replace('<div id="sl" class="row"></div>','').replace('<div class="c" style="cursor:auto"><b>Моделирование обработки</b>','<div class="c" style="cursor:auto"><b>Заготовка и инструмент</b><div id="sl" class="row"></div><div id="tt"></div></div><div class="c" style="cursor:auto"><b>Моделирование обработки</b>')};
-const ZF_=ZF;
+
 Object.defineProperty(globalThis,"ZFX",{get(){return ZF}});
 const ALL=tabs.map(t=>t.slice());
 function applyTabs(){const c=S.cfg,names=Object.fromEntries(ALL),o=(c.order.length?c.order:[]).filter(k=>names[k]).concat(ALL.map(t=>t[0]).filter(k=>!c.order.includes(k)));tabs.length=0;o.forEach(k=>{if(!c.hide.includes(k))tabs.push([k,names[k]])});if(!tabs.length)tabs.push(["codes","Коды"])}
@@ -1242,93 +1229,7 @@ if(typeof document!="undefined"&&document.head&&document.head.insertAdjacentHTML
 draw();
 </script><script>
 /* ===== МашПомощник: каталог ГОСТов, марочник, загрузка из GitHub ===== */
-const SUBBLOCKS = [
-            {
-                id: 'all',
-                label: 'Все',
-                filters: [
-                    { id: 'all', label: 'Все' },
-                    { id: 'blanks', label: 'Заготовки' },
-                    { id: 'casting', label: 'Литьё и штамповки' },
-                    { id: 'measuring', label: 'Мерительный' },
-                    { id: 'cutting', label: 'Режущий' },
-                    { id: 'auxiliary', label: 'Вспомогательный' },
-                    { id: 'fixture', label: 'Сборка и закрепление' },
-                ]
-            },
-            {
-                id: 'blanks',
-                label: 'Заготовки',
-                filters: [
-                    { id: 'all', label: 'Все' },
-                    { id: 'Круг / Пруток', label: 'Круг / Пруток' },
-                    { id: 'Квадрат', label: 'Квадрат' },
-                    { id: 'Шестигранник', label: 'Шестигранник' },
-                    { id: 'Лист / Плита', label: 'Лист / Плита' },
-                    { id: 'Труба', label: 'Труба' },
-                    { id: 'Полоса', label: 'Полоса' },
-                    { id: 'Марки сталей', label: 'Марки сталей' },
-                ]
-            },
-            {
-                id: 'casting',
-                label: 'Литьё и штамповки',
-                filters: [
-                    { id: 'all', label: 'Все' },
-                    { id: 'Отливки', label: 'Отливки' },
-                    { id: 'Поковки', label: 'Поковки' },
-                    { id: 'Штамповки', label: 'Штамповки' },
-                    { id: 'Чугуны', label: 'Чугуны' },
-                ]
-            },
-            {
-                id: 'measuring',
-                label: 'Мерительный инструмент',
-                filters: [
-                    { id: 'all', label: 'Все' },
-                    { id: 'Штанген-', label: 'Штанген-' },
-                    { id: 'Микрометры', label: 'Микрометры' },
-                    { id: 'Индикаторы', label: 'Индикаторы' },
-                    { id: 'Линейки / Угольники', label: 'Линейки / Угольники' },
-                    { id: 'Угломеры / КМД', label: 'Угломеры / КМД' },
-                    { id: 'Калибры', label: 'Калибры' },
-                ]
-            },
-            {
-                id: 'cutting',
-                label: 'Режущий инструмент',
-                filters: [
-                    { id: 'all', label: 'Все' },
-                    { id: 'Резцы', label: 'Резцы' },
-                    { id: 'Свёрла', label: 'Свёрла' },
-                    { id: 'Фрезы', label: 'Фрезы' },
-                    { id: 'Метчики / Плашки', label: 'Метчики / Плашки' },
-                    { id: 'Развёртки', label: 'Развёртки' },
-                    { id: 'Пластины СМП', label: 'Пластины СМП' },
-                ]
-            },
-            {
-                id: 'auxiliary',
-                label: 'Вспомогательный инструмент',
-                filters: [
-                    { id: 'all', label: 'Все' },
-                    { id: 'Патроны', label: 'Патроны' },
-                    { id: 'Конусы / Втулки', label: 'Конусы / Втулки' },
-                    { id: 'Центры', label: 'Центры' },
-                ]
-            },
-            {
-                id: 'fixture',
-                label: 'Сборка и закрепление',
-                filters: [
-                    { id: 'all', label: 'Все' },
-                    { id: 'Болты / Гайки / Винты', label: 'Болты / Гайки / Винты' },
-                    { id: 'Шайбы', label: 'Шайбы' },
-                    { id: 'Штифты / Шпонки', label: 'Штифты / Шпонки' },
-                    { id: 'Тиски и прихваты', label: 'Тиски и прихваты' },
-                ]
-            }
-        ];
+
 
         const SECTION_LABELS = {
             blanks: 'Заготовки',
@@ -2067,8 +1968,8 @@ const SUBBLOCKS = [
         // ============================================================
         // 3. СОСТОЯНИЕ ПРИЛОЖЕНИЯ (STATE)
         // ============================================================
-        const FAV_KEY = 'mg_gosts_favs_v2';
-        const CUSTOM_KEY = 'mg_gosts_custom_v2';
+        
+        
 
         
 const GS={f:"all"};
@@ -2217,7 +2118,7 @@ top2.innerHTML=`<button onclick="goHome()">⌂ Домой</button>`+(s&&k!="sec"
 const bub=document.createElement("div");bub.id="bub";document.body.appendChild(bub);
 let sw=null;
 addEventListener("touchstart",e=>{sw=null;const t=e.touches[0],s=curSec();if(S.cfg.nav!="swipe"||!s||e.touches.length>1||t.clientX<30||t.clientX>innerWidth-30)return;
-for(let el=e.target;el&&el!=document.body;el=el.parentElement)if(/INPUT|TEXTAREA|SELECT|CANVAS/.test(el.tagName)||el.scrollWidth>el.clientWidth+4&&/auto|scroll/.test(getComputedStyle(el).overflowX)||el.id=="set")return;
+for(let el=e.target;el&&el!=document.body;el=el.parentElement)if(/INPUT|TEXTAREA|SELECT|CANVAS/.test(el.tagName)||el.scrollWidth>el.clientWidth+4&&/auto|scroll/.test(getComputedStyle(el).overflowX)||el.id=="set"||el.classList.contains("cv"))return;
 sw={x:t.clientX,y:t.clientY,s,d:0}},{passive:true});
 addEventListener("touchmove",e=>{if(!sw)return;const t=e.touches[0],x=t.clientX-sw.x,y=t.clientY-sw.y;if(!sw.on){if(Math.abs(y)>20&&Math.abs(y)>Math.abs(x))return sw=null;if(Math.abs(x)<25||Math.abs(x)<2*Math.abs(y))return;sw.on=1}
 const L=secs(),i=L.findIndex(a=>a.i==sw.s.i);sw.n=L[i+(x<0?1:-1)];sw.d=Math.abs(x);if(!sw.n){bub.style.display="none";return}
@@ -2231,4 +2132,15 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>draw())
 if(!location.hash||location.hash=="#gost")history.replaceState(null,"","#home");draw();
 </script><style id="ui3">header .gearh{cursor:pointer;width:44px!important;height:44px!important;border-radius:10px;flex:none}
 @media (min-width:700px){#home{max-width:560px;gap:16px;padding:8px 0}#home .row2.big{gap:36px;padding:8px}#home #hq{margin-top:12px}#home .gear{margin-bottom:0}#m .row2{margin-bottom:18px;padding:18px}#drw .row2{margin-bottom:18px}}</style>
-<script>(()=>{const l=document.querySelector("header img");if(!l)return;const d=draw;const set=()=>{l.src=IC.set[isDark()?1:0];l.className="gearh";l.alt="Настройки";l.title="Настройки";l.onclick=openSet};draw=function(){d();set()};set()})();</script></body></html>
+<script>(()=>{const l=document.querySelector("header img");if(!l)return;const d=draw;const set=()=>{l.src=IC.set[isDark()?1:0];l.className="gearh";l.alt="Настройки";l.title="Настройки";l.onclick=openSet};draw=function(){d();set()};set()})();</script><script id="guard">
+/* проверка загружаемых данных */
+function safe(v,k,d=0){if(d>8)return null;if(typeof v=="string"){v=v.slice(0,20000);return /^(id|base|code|name|type|grp|d)$/.test(k)?v.replace(/['"`<>\\]/g,""):v}
+if(Array.isArray(v))return v.slice(0,3000).map(x=>safe(x,k,d+1));
+if(v&&typeof v=="object"){const o={};for(const [n,x] of Object.entries(v))if(!/^(__proto__|constructor|prototype|gh)$/.test(n))o[n.replace(/['"`<>\\]/g,"")]=safe(x,n,d+1);return o}return v}
+{const a=bkRestore,b=dbImport,c=mpMerge,f=bkImp;
+bkRestore=function(o,r){return a.call(this,safe(o),r)};dbImport=function(o){return b.call(this,safe(o))};mpMerge=function(o){return c.call(this,safe(o))};
+bkImp=function(i){if(i.files[0]&&i.files[0].size>5e6){alert("Файл больше 5 МБ, загрузка отменена");i.value="";return}return f.call(this,i)}}
+const fixNotes=()=>{S.notes=(S.notes||[]).filter(n=>n&&typeof n=="object").map(n=>{n.t=String(n.t??"");n.x=String(n.x??"");n.g=Array.isArray(n.g)?n.g.map(String):[];n.d=String(n.d??"").replace(/[<>]/g,"");n.id=Number(n.id)||Math.floor(Math.random()*1e12);return n})};
+{const r=bkRestore,m=mpMerge;bkRestore=function(o,x){r.call(this,o,x);fixNotes();sv();draw()};mpMerge=function(o){const k=m.call(this,o);fixNotes();sv();return k}}
+fixNotes();
+</script></body></html>
